@@ -37,5 +37,5 @@ directories.
 
 ## Not covered
 
-The project license does not cover Pro Pinball: Timeshock! game data, generated
-retail code, BIOS images, disc data, artwork, names, or trademarks.
+The project license does not cover Pro Pinball: Timeshock! game data,
+generated retail code, BIOS images, disc data, artwork, names, or trademarks.

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Pro Pinball: Timeshock!",
+  "system": "PS1",
+  "type": "recomp",
+  "toolchain": "psxrecomp",
+  "status": "exploring",
+  "project": "pro-pinball-timeshock-recomp",
+  "original": {
+    "region": "USA",
+    "serial": "SLUS-00639"
+  }
+}

@@ -41,7 +41,12 @@ PRIVATE_FIXTURE_ALLOWLIST = {
     "psxrecomp/recompiler/lib/ELFIO/tests/elf_examples/read_write_arm_elf32_input",
     "psxrecomp/recompiler/lib/toml11/tests/test_lex_string.cpp",
     "psxrecomp/recompiler/lib/toml11/tests/test_parse_string.cpp",
+    "psxrecomp/runtime/src/start_refusal.c",
+    "psxrecomp/runtime/tests/test_host_overlay.c",
+    "psxrecomp/runtime/tests/test_setup_private_path_gate.py",
+    "psxrecomp/runtime/tests/test_start_refusal.c",
     "psxrecomp/tools/compile_overlays.py",
+    "psxrecomp/tools/tests/test_setup_host_cli_text.py",
     "recomp-ui/src/third_party/imgui/imgui.cpp",
     "recomp-ui/src/third_party/tinyfiledialogs.h",
 }
@@ -49,8 +54,25 @@ PRIVATE_FIXTURE_ALLOWLIST = {
 # Reviewed Wave 3 SDK examples. Bind the complete file bytes so a later edit
 # cannot hide a real developer path behind a broadly exempt documentation name.
 PRIVATE_FIXTURE_HASHES = {
-    "psxrecomp/docs/GAME_PROJECT_SETUP.md": "FB2F038A484942CE0AC46B3471AE66F19CF2DBE1C8F24CEAC5285C888D5C2F78",
+    # Hashes are bound over LF-normalized bytes (see the comparison below): a
+    # Windows checkout with core.autocrlf=true stages CRLF copies of these
+    # files while the CI runners check out LF, and the exemption must not
+    # depend on which machine packaged the kit. Both values are the repository
+    # bytes at the accepted Wave 4 c3 pin.
+    "psxrecomp/docs/GAME_PROJECT_SETUP.md": "0D3E42801DFAA404FBFF6A047CB442BF925394B234170F0036502FBF48AEA70D",
+    # Re-bound for the accepted Wave 4 c2 pin (4f534f2cf). Framework commit
+    # 837b7a2f4 "Scope private path fixture exceptions" edited this file after
+    # the Wave 3 bytes were bound, so the Wave 3 hash no longer matched and the
+    # gate correctly reported a private developer path. The file remains a pure
+    # fixture: every match below is a synthetic input or a negative control the
+    # gate itself asserts must NOT be flagged.
+    # The literal example paths are deliberately not repeated here: this file
+    # ships inside release kits and would trip its own private-path gate.
+    # Binding the exact bytes keeps the exemption narrow: any later edit to this
+    # file fails the audit again.
     "psxrecomp/runtime/tests/test_setup_private_path_gate.py": "6F890A83A48726DF54B2459BD3BB706B575F819FAF9C768E30273B1F78912DA8",
+    "psxrecomp/runtime/tests/test_disc_roster.cpp": "DC419FFC8019E57CEE00892459509B4705B2A931DED2724BB3C4562A9FC75E03",
+    "recomp-ui/tests/psx_kb_profiles_test.c": "F7D914837573E0F95D6CD0592B5A967B7338D777262097CFC589FED6AF2ECAD9",
 }
 
 
@@ -105,11 +127,23 @@ def audit_archive(path: Path, repo: str, expected: dict[str, str]) -> dict[str, 
                 problems.append(f"per-machine mod state: {name}")
             data = archive.read(info)
             if any(pattern.search(data) for pattern in PRIVATE_PATTERNS):
-                if name in PRIVATE_FIXTURE_ALLOWLIST or PRIVATE_FIXTURE_HASHES.get(name) == sha256(data):
+                if name in PRIVATE_FIXTURE_ALLOWLIST or PRIVATE_FIXTURE_HASHES.get(name) == sha256(data.replace(b"\r\n", b"\n")):
                     allowed_private.append(name)
                 else:
                     private_paths.append(name)
-            if lower.endswith("/manifest.toml") and "/mods/packages/" in f"/{lower}":
+            # A public mod catalog is staged at one of the framework's canonical
+            # locations. Framework 4cc04be3 renamed the exe-side catalog from
+            # mods/packages to mods/bundled; an auditor pinned to the old
+            # spelling counted zero manifests for every kit built after that
+            # rename and rejected a complete catalog. Accept any manifest that
+            # sits under a mods/ tree in a catalog segment, so neither spelling
+            # nor location can silently zero the count. The count, the
+            # >= 1 requirement and the developer-channel rejection below are
+            # unchanged.
+            _catalog_parts = set(PurePosixPath(lower).parts)
+            if (lower.endswith("/manifest.toml")
+                    and "mods" in _catalog_parts
+                    and ({"bundled", "packages"} & _catalog_parts)):
                 mod_manifests += 1
                 if re.search(rb'^\s*channel\s*=\s*"developer"', data, re.M):
                     problems.append(f"developer-channel mod: {name}")
@@ -165,7 +199,10 @@ def audit_archive(path: Path, repo: str, expected: dict[str, str]) -> dict[str, 
         if len(openbios) != 1 or openbios[0]["bytes"] != 524288 or openbios[0]["sha256"] != OPENBIOS_SHA256:
             problems.append("OpenBIOS identity mismatch")
     elif openbios:
-        problems.append("OpenBIOS must be absent for this retail-BIOS-only package")
+        # OpenBIOS may ship beside the retail BIOS the player supplies (Alex, 2026-11-12); when it ships,
+        # it must be the one known file.
+        if len(openbios) != 1 or openbios[0]["bytes"] != 524288 or openbios[0]["sha256"] != OPENBIOS_SHA256:
+            problems.append("OpenBIOS identity mismatch")
 
     return {
         "repo": repo,

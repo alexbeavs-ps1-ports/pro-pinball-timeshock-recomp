@@ -1,33 +1,61 @@
 [project]
-name = "Pro Pinball: Timeshock!"
-slug = "pro-pinball-timeshock"
-retail_id = "SLUS-00639"
+title = "Pro Pinball: Timeshock!"
 region = "USA"
-implementation_state = "release_candidate_prepared"
+revision = "serial-bound source; retail revision not separately labeled"
+track = "recompilation"
+intended_audience = "player"
+commercial_use_possible = false
+representative_level = "kit build and headless boot recording on OpenGL; pinned to pin-j-v0.1.10; gameplay not claimed"
 
-[release]
-version = "0.1.1"
-status = "candidate"
-target_date = "2026-09-30"
+[retail_identity]
+disc_count = 1
+serials = ["SLUS-00639"]
+executable_paths = ["disc/SLUS_006.39"]
+executable_sha256 = "998470ee84f994a3b608e8d7b7528427cf162298c55d6edd23d2c707f0403468"
+exe_name = "pro_pinball_timeshock"
+load_address = "0x80010000"
+entry_point = "0x800938AC"
 
 [framework]
-repository = "https://github.com/Alexbeav/psxrecomp"
-commit = "7192402c283880e318c97732c9b733c4d1b144d0"
-tree = "c6e268ab901fb0729715877077ca99d482bf73b7"
-recomp_ui_commit = "14799da234db1436306636b64436233a3ec6885c"
-accepted_private_commit = "0fc2b04150360cfeaa8094620e5ad89a1c2ee01a"
+name = "PSXRecomp"
+repository = "https://github.com/Alexbeav/psxrecomp.git"
+commit = "b55dd44151ba76cc5c2d8ba8ee32cec34e527300"
+tree = "7c61532bd1e7e3568901e9cfc98f64536d3582ee"
+recomp_ui_commit = "cba15e92dbf6e9186cf35eff7cf99054e2bed4cb"
+license = "See the pinned dependency license; this binding does not approve commercial use."
+
+[release_binding]
+source_commit = ""
+current_title_version = "0.1.2"
+current_public_topology = "owned-input-kit-only"
+current_public_release = "none"
+current_package_platform = "none-promoted"
+manual_test = "pending-new-exact-package"
+linux_qualification = "pending-exact-package-and-native-test"
+macos_qualification = "testing-waived-by-alex-2026-09-14; packaging-gates-still-apply"
+publication = "preparatory; public publication is a separate approval"
+retcomm_submission = "not-authorized"
+
+[limits]
+maximum_local_generated_gib = 20
+maximum_single_trace_gib = 8
+
+[paths]
+local_context = ".local-context"
+generated = "generated"
+captures = "out/captures"
+traces = "out/traces"
+packages = "dist"
+
+[release]
+version = "0.1.2"
+platform = "multi-platform"
+supported_platforms = ["windows-x64", "linux-x64", "macos-arm64", "macos-x64"]
+graduation_state = "bootstrap_verified"
+public_package_status = "not-published"
 
 [bios]
 required = true
 profile = "SCPH1001"
 size = 524288
 sha256 = "71af94d1e47a68c11e8fdb9f8368040601514a42a5a399cda48c7d3bff1e99d3"
-
-[validation]
-windows_package = "not_run"
-linux_gameplay = "not_run"
-macos_gameplay = "not_run"
-
-[retail_identity]
-disc_count = 1
-serials = ["SLUS-00639"]

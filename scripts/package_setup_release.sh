@@ -42,18 +42,20 @@ fi
 if [[ -f "${ROOT}/game_options.toml" ]]; then
   EXTRA_PROJECT+=(--project-file game_options.toml)
 fi
-# Game-owned C that CMakeLists.txt compiles into the runtime — mod activation
+# Licence and attribution must ship with a public kit. Guarded so the wrapper
+# still runs locally while those files are being prepared; release_package_gate
+# and the public payload audit reject a kit that omits them.
+for _legal in LICENSE THIRD_PARTY_NOTICES.md; do
+  if [[ -f "${ROOT}/${_legal}" ]]; then
+    EXTRA_PROJECT+=(--project-file "${_legal}")
+  fi
+done
+# Game-owned C that CMakeLists.txt compiles into the runtime - mod activation
 # plugins live here (CODEGEN_SETUP_SOURCES "src/<game>_mods.c"). Leaving this
 # out ships a CMakeLists that references a file the zip does not contain, so
 # the build dies at configure with "Cannot find source file".
 if [[ -d "${ROOT}/src" ]]; then
   EXTRA_PROJECT+=(--project-dir src)
-fi
-# Preloaded mod packages (mods/preloaded/packages/<id>). The activation plugin
-# above is compiled in, but selects itself through these marker files; without
-# them the mod is built and never enabled.
-if [[ -d "${ROOT}/mods" ]]; then
-  EXTRA_PROJECT+=(--project-dir mods)
 fi
 # Desktop/app icon sources. CMakeLists.txt passes APP_ICON
 # "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico" unguarded, so a zip
@@ -63,7 +65,8 @@ fi
 if [[ -d "${ROOT}/assets" ]]; then
   EXTRA_PROJECT+=(--project-dir assets)
 fi
-if [[ -d "${ROOT}/launcher_assets" ]] && find "${ROOT}/launcher_assets" -type f -print -quit | grep -q .; then
+if [[ -d "${ROOT}/launcher_assets" ]] && \
+   find "${ROOT}/launcher_assets" -type f -print -quit | grep -q .; then
   EXTRA_PROJECT+=(--project-dir launcher_assets)
 fi
 # Generated symbol headers. Game-owned C in src/ includes these by relative
@@ -81,14 +84,14 @@ exec bash "${PACKAGER}" \
   --build-dir "${BUILD_DIR}" \
   --artifact "${ARTIFACT_TAG}" \
   --zip-prefix pro-pinball-timeshock \
-  --exe-name Pro_Pinball__Timeshock__Recompiled \
-  --display-name "Pro Pinball: Timeshock! Recompiled" \
+  --exe-name pro_pinball_timeshock \
+  --omit-openbios \
+  --display-name "Pro Pinball: Timeshock!" \
   --recompiler-build "${RECOMPILER_BUILD}" \
   --version-env RELEASE_VERSION \
-  --runtime-dir mods \
-  --disc-hint "Pro Pinball - Timeshock! (USA).cue" \
+  --disc-hint "your legally owned Pro Pinball: Timeshock! (USA) disc" \
   --bios-hint "your own SCPH-1001 (USA) BIOS dump (524288 bytes; SHA-256 71af94d1e47a68c11e8fdb9f8368040601514a42a5a399cda48c7d3bff1e99d3)" \
-  --project-file disc_identity.json \
+  --runtime-dir mods \
   --project-file CMakeLists.txt \
   --project-file project-manifest.toml \
   --project-file game.toml \
@@ -96,7 +99,5 @@ exec bash "${PACKAGER}" \
   --project-file codegen_setup.c \
   --project-file codegen_setup.h \
   --project-file README.md \
-  --project-file LICENSE \
-  --project-file THIRD_PARTY_NOTICES.md \
   --project-dir seeds \
   "${EXTRA_PROJECT[@]}"

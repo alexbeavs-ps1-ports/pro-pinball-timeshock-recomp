@@ -1,0 +1,98 @@
+{
+  "format_version": 1,
+  "id": "pro-pinball-timeshock-psx",
+  "name": "Pro Pinball: Timeshock!",
+  "kind": "recomp",
+  "platform": "psx",
+  "source_repo": "pro-pinball-timeshock-recomp",
+  "rom_identity": {
+    "crc32": [
+      "28d5b1eb"
+    ],
+    "md5": [
+      "d684232f7c474f1a880a66abaa7a1d1f"
+    ],
+    "sha1": [
+      "3727ef9cc68881e8f636f4c357bba8b4439a4864"
+    ],
+    "disc_serials": [
+      "SLUS-00639"
+    ],
+    "sizes": [
+      98130144
+    ],
+    "filenames": [
+      "Pro Pinball - Timeshock! (USA).cue",
+      "Pro Pinball - Timeshock! (USA) (Track 1).bin"
+    ],
+    "track_counts": [
+      34
+    ],
+    "disc_fps": [
+      "8d38c8b06851aaee6b0eebedae76e447aba557c70e4e0c68e7d6b904b0d389b2"
+    ],
+    "require_cue": true
+  },
+  "rom_extensions": [
+    ".cue",
+    ".bin",
+    ".chd"
+  ],
+  "bios_identity": {
+    "required": true,
+    "name": "SCPH1001.BIN",
+    "profile": "SCPH1001",
+    "crc32": [
+      "37157331"
+    ],
+    "md5": [
+      "924e392ed05558ffdb115408c263dccf"
+    ],
+    "sha1": [
+      "10155d8d6e6e832d6ea66db9bc098321fb5e8ebf"
+    ],
+    "sha256": [
+      "71af94d1e47a68c11e8fdb9f8368040601514a42a5a399cda48c7d3bff1e99d3"
+    ],
+    "sizes": [
+      524288
+    ],
+    "filenames": [
+      "SCPH1001.BIN"
+    ]
+  },
+  "release": {
+    "github": "alexbeavs-ps1-ports/pro-pinball-timeshock-recomp",
+    "allow_prerelease": false,
+    "asset_glob": {
+      "windows-x64": "pro-pinball-timeshock-*-windows-x64.zip",
+      "linux-x64": "pro-pinball-timeshock-*-linux-x64.zip",
+      "macos-arm64": "pro-pinball-timeshock-*-macos-arm64.zip",
+      "macos-x64": "pro-pinball-timeshock-*-macos-x64.zip"
+    }
+  },
+  "launch": {
+    "windows": "pro_pinball_timeshock.exe",
+    "linux": "pro_pinball_timeshock",
+    "macos": "pro_pinball_timeshock"
+  },
+  "build": {
+    "source": {
+      "github": "alexbeavs-ps1-ports/pro-pinball-timeshock-recomp",
+      "ref": ""
+    },
+    "toolchain": {
+      "id": "cmake-clang-v1",
+      "min_version": "1.0.14"
+    },
+    "generate": {
+      "engine": "psxrecomp",
+      "config": "game.toml"
+    },
+    "cmake": {
+      "build_dir": "build",
+      "target": "psx-runtime",
+      "config": "Release"
+    }
+  }
+}
