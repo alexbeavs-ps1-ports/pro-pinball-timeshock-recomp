@@ -19,9 +19,9 @@ entry_point = "0x800938AC"
 [framework]
 name = "PSXRecomp"
 repository = "https://github.com/Alexbeav/psxrecomp.git"
-commit = "99b2012beebb97c7fdb843f6f8f9aedd1d8398ce"
-tree = "6a0174588cb3146b73b9f12f3f50d19de6fe3d7f"
-recomp_ui_commit = "cba15e92dbf6e9186cf35eff7cf99054e2bed4cb"
+commit = "2bd04c41b43ff561c164bbf2810fd2eb58c5f570"
+tree = "ff53e6061238301995bda2a47f5fa365e9ba8bd5"
+recomp_ui_commit = "11918821052db9d29f741cddce8f70ac43fe5731"
 license = "See the pinned dependency license; this binding does not approve commercial use."
 
 [release_binding]
